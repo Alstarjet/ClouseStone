@@ -37,6 +37,12 @@ func NewServer() *Server {
 		log.Printf("NewServer: EnsureCatalogIndexes: %v", err)
 	}
 
+	// Índices de los pagos del plan (idempotente, best-effort): sin el único de mp_payment_id,
+	// dos avisos del mismo pago a la vez podrían crear dos registros.
+	if err := client.EnsurePlanPaymentIndexes(ctx); err != nil {
+		log.Printf("NewServer: EnsurePlanPaymentIndexes: %v", err)
+	}
+
 	return &Server{
 		mongoDB: client,
 		catalog: catalog.NewService(client, catalogTTL()),

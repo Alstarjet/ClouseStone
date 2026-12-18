@@ -28,6 +28,12 @@ func NewRouter(server *Server) *mux.Router {
 	router.Handle("/catalog/kits", AuthMiddleware(handlers.CatalogKits(catalog))).Methods(http.MethodGet)
 	router.Handle("/catalog/kits/{slug}", AuthMiddleware(handlers.CatalogKit(catalog))).Methods(http.MethodGet)
 
+	// Pagos del plan con Mercado Pago (handlers/planpayments.go). Sin MP_ACCESS_TOKEN responden 503.
+	// El webhook no lleva JWT: lo llama Mercado Pago y se valida con su firma (MP_WEBHOOK_SECRET).
+	payments := handlers.PaymentsConfigFromEnv()
+	router.Handle("/payments/checkout", AuthMiddleware(handlers.Checkout(server.mongoDB, payments))).Methods(http.MethodPost)
+	router.Handle("/payments/webhook", handlers.PaymentsWebhook(server.mongoDB, payments)).Methods(http.MethodPost)
+
 	// Rutas internas: sólo Cloud Scheduler (schedulerMiddleware.go).
 	router.Handle("/internal/plans/expire", SchedulerMiddleware(handlers.ExpirePlans(server.mongoDB))).Methods(http.MethodPost)
 

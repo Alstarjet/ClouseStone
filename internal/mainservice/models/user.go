@@ -29,6 +29,10 @@ type User struct {
 	// cambiar el código (ver AccountLimit). Se pone a mano en la base; json:"-"
 	// impide que el registro lo escriba.
 	ClientLimit AccountLimit `bson:"clientlimit,omitempty" json:"-"`
+	// Último pago del plan (plan_payments._id) que alargó planexpiresat. Lo escribe
+	// database.ApplyPlanPayment junto con la fecha, para saber si un pago ya se aplicó
+	// aunque se haya cortado antes de anotarlo, y para revertirlo si se reembolsa.
+	LastPlanPaymentID *primitive.ObjectID `bson:"lastplanpayment,omitempty" json:"-"`
 }
 type UserDevices struct {
 	ID          primitive.ObjectID `bson:"_id"`
