@@ -68,9 +68,10 @@ type OnlineConfig struct {
 	AutoReturn string `json:"auto_return,omitempty"` // "approved": regresa solo al aprobarse
 }
 
-// OrderConfig agrupa avisos, regreso y pagos en efectivo.
+// OrderConfig agrupa regreso y pagos en efectivo. No lleva notification_url: Checkout Pro
+// con Orders la rechaza (400 unsupported_properties, probado el 18-dic-2026); los avisos
+// llegan a la URL configurada en el panel de la aplicación (Webhooks).
 type OrderConfig struct {
-	NotificationURL       string        `json:"notification_url,omitempty"`
 	StatementDescriptor   string        `json:"statement_descriptor,omitempty"`
 	DefaultPaymentDueDate string        `json:"default_payment_due_date,omitempty"` // ISO 8601 (P3D): plazo de los pagos en efectivo (OXXO)
 	Online                *OnlineConfig `json:"online,omitempty"`

@@ -121,7 +121,7 @@ func checkoutRequestFor(email, body string) *http.Request {
 
 func TestCheckout(t *testing.T) {
 	store, mp := newFakePayments(), &fakeMP{}
-	cfg := PaymentsConfig{MP: mp, FrontURL: "https://dev.gluzie.com", NotificationURL: "https://back.test/payments/webhook", TicketDays: 3}
+	cfg := PaymentsConfig{MP: mp, FrontURL: "https://dev.gluzie.com", TicketDays: 3}
 
 	rec := httptest.NewRecorder()
 	Checkout(store, cfg).ServeHTTP(rec, checkoutRequestFor("ana@ejemplo.mx", `{"plan":"anual","amount":1}`))
@@ -146,7 +146,7 @@ func TestCheckout(t *testing.T) {
 	}
 	online := o.Config.Online
 	if online.SuccessURL != "https://dev.gluzie.com/cuenta?pago=ok&ref="+res.ID || !strings.Contains(online.PendingURL, "pago=pendiente") ||
-		online.AutoReturn != "approved" || o.Config.NotificationURL != cfg.NotificationURL || o.Config.DefaultPaymentDueDate != "P3D" {
+		online.AutoReturn != "approved" || o.Config.DefaultPaymentDueDate != "P3D" {
 		t.Errorf("config = %+v / %+v", o.Config, online)
 	}
 

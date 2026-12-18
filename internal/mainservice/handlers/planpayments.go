@@ -49,21 +49,19 @@ type mpAPI interface {
 
 // PaymentsConfig es la configuración de los pagos (variables de Cloud Run).
 type PaymentsConfig struct {
-	MP              mpAPI  // nil = MP_ACCESS_TOKEN vacío: los pagos no están configurados
-	WebhookSecret   string // MP_WEBHOOK_SECRET: clave secreta de webhooks de la aplicación de Mercado Pago
-	NotificationURL string // MP_NOTIFICATION_URL: https://<backend>/payments/webhook (vacía = la del panel de Mercado Pago)
-	FrontURL        string // URL_FRONT: a dónde regresa la persona (/cuenta?pago=…)
-	TicketDays      int    // días para pagar en efectivo (OXXO) antes de que venza
+	MP            mpAPI  // nil = MP_ACCESS_TOKEN vacío: los pagos no están configurados
+	WebhookSecret string // MP_WEBHOOK_SECRET: clave secreta de webhooks de la aplicación de Mercado Pago
+	FrontURL      string // URL_FRONT: a dónde regresa la persona (/cuenta?pago=…)
+	TicketDays    int    // días para pagar en efectivo (OXXO) antes de que venza
 }
 
 // PaymentsConfigFromEnv lee la configuración al arrancar. Sin MP_ACCESS_TOKEN las dos
 // rutas responden 503 payments_not_configured y no tocan nada.
 func PaymentsConfigFromEnv() PaymentsConfig {
 	cfg := PaymentsConfig{
-		WebhookSecret:   os.Getenv("MP_WEBHOOK_SECRET"),
-		NotificationURL: os.Getenv("MP_NOTIFICATION_URL"),
-		FrontURL:        strings.TrimRight(os.Getenv("URL_FRONT"), "/"),
-		TicketDays:      3,
+		WebhookSecret: os.Getenv("MP_WEBHOOK_SECRET"),
+		FrontURL:      strings.TrimRight(os.Getenv("URL_FRONT"), "/"),
+		TicketDays:    3,
 	}
 	if token := os.Getenv("MP_ACCESS_TOKEN"); token != "" {
 		cfg.MP = mercadopago.New(token, "", nil)
@@ -131,7 +129,6 @@ func Checkout(store paymentsStore, cfg PaymentsConfig) http.Handler {
 		ref := payment.ID.Hex()
 		back := func(result string) string { return cfg.FrontURL + "/cuenta?pago=" + result + "&ref=" + ref }
 		orderCfg := &mercadopago.OrderConfig{
-			NotificationURL:     cfg.NotificationURL,
 			StatementDescriptor: "GLUZIE",
 			Online:              &mercadopago.OnlineConfig{SuccessURL: back("ok"), PendingURL: back("pendiente"), FailureURL: back("error"), AutoReturn: "approved"},
 		}

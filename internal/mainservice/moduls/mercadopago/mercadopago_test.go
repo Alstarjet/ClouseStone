@@ -90,7 +90,7 @@ func TestClient(t *testing.T) {
 
 	req := CheckoutProOrder(580, "ref-1", "Gluzie — plan de pago 1 año", "ana@ejemplo.mx",
 		[]Item{{Title: "x", Quantity: 1, UnitPrice: Amount(580), ExternalCode: "gluzie-anual"}},
-		&OrderConfig{NotificationURL: "https://back.test/payments/webhook", DefaultPaymentDueDate: "P3D",
+		&OrderConfig{DefaultPaymentDueDate: "P3D",
 			Online: &OnlineConfig{SuccessURL: "https://app.test/ok", AutoReturn: "approved"}})
 	res, err := c.CreateOrder(ctx, req, "ref-1")
 	if err != nil || res.ID != "ORD01TEST" || !strings.Contains(res.CheckoutURL, "ORD01TEST") {
@@ -108,7 +108,7 @@ func TestClient(t *testing.T) {
 		t.Errorf("orden enviada = %v", got)
 	}
 	cfg := got["config"].(map[string]any)
-	if cfg["notification_url"] != "https://back.test/payments/webhook" || cfg["default_payment_due_date"] != "P3D" ||
+	if _, sent := cfg["notification_url"]; sent || cfg["default_payment_due_date"] != "P3D" ||
 		cfg["online"].(map[string]any)["auto_return"] != "approved" {
 		t.Errorf("config enviada = %v", cfg)
 	}
